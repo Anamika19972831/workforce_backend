@@ -1,0 +1,8 @@
+Express → API
+Mongoose → MongoDB Atlas
+dotenv → environment variables
+cors → API access control
+helmet → security headers
+express-rate-limit → basic API rate limiting
+bycrypt -  for password hash 
+jsonwebtoken =  generate token while  login which is required through out 
