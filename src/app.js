@@ -24,6 +24,7 @@ app.use(
     })
 );
 
+
 // Json body parsing  
 app.use(express.json({ limit: "1mb" }))
 
