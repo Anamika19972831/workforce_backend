@@ -56,4 +56,14 @@ const getDashboard = async () => {
 
 }
 
-module.exports = { getDashboard }
+const getProfile = async (userId) => {
+    const user = await User.findById(userId).select("-password")
+
+    if (!user) {
+        throw new Error("Admin not found")
+    }
+
+    return user
+}
+
+module.exports = { getDashboard, getProfile }

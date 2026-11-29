@@ -8,6 +8,7 @@ const auth = require("../src/middlewares/auth")
 const employeeRoutes = require("../src/modules/employee/employee_routes")
 const workOrderRoutes = require("../src/modules/workOrders/workOrder.route")
 const adminRoutes = require("../src/modules/admin/admin.route")
+const reportRoutes = require("./modules/reports/report.route")
 
 const app = express()
 
@@ -18,9 +19,10 @@ app.use(helmet())
 app.use(
     cors({
         origin: true,
-        methods: ["GET", "POST", "PUT", "DELETE", "PATCH"]
+        methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+        allowedHeaders: ['Content-Type', 'Authorization'],
     })
-)
+);
 
 // Json body parsing  
 app.use(express.json({ limit: "1mb" }))
@@ -41,6 +43,7 @@ app.use('/api/auth', authRoutes)
 app.use('/api/employees', employeeRoutes)
 app.use('/api/workOrder', workOrderRoutes)
 app.use('/api/admin', adminRoutes)
+app.use('/api/reports', reportRoutes)
 
 
 app.get("/api/test-protected", auth, (req, res) => {

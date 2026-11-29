@@ -6,7 +6,7 @@ const createWorkOrder = async (data, userId) => {
     const { title, description, assignedTo, priority, dueDate, location } = data
     if (assignedTo) {
         const employee = await User.find({
-            id: assignedTo, role: "employee", isActive: true
+            _id: assignedTo, role: "employee", isActive: true
         })
 
         if (!employee) {
@@ -48,28 +48,65 @@ const updateWorkOrder = async (workOrderId, data, userId) => {
 };
 
 // Fetch all  work  order 
-const getAllWorkOrder = async (role, userId) => {
-    let workOrders
-    if (role === 'admin') {
-        workOrders = await WorkOrder.find()
-            .populate('createdBy', 'name email')
-            .populate('assignedTo', 'name email')
-            .sort({ createdAt: -1 })
-    }
-    else {
-        workOrders = await WorkOrder.find({
-            assignedTo: userId
-        })
-            .populate('createdBy', 'name email')
-            .populate('assignedTo', 'name email')
-            .sort({ createdAt: -1 })
-    }
+// const getAllWorkOrder = async (role, userId) => {
+//     let workOrders
+//     if (role === 'admin') {
+//         workOrders = await WorkOrder.find()
+//             .populate('createdBy', 'name email')
+//             .populate('assignedTo', 'name email')
+//             .sort({ createdAt: -1 })
+//     }
+//     else {
+//         workOrders = await WorkOrder.find({
+//             assignedTo: userId
+//         })
+//             .populate('createdBy', 'name email')
+//             .populate('assignedTo', 'name email')
+//             .sort({ createdAt: -1 })
+//     }
 
 
-    if (workOrders) {
-        return workOrders
+//     if (workOrders) {
+//         return workOrders
+//     }
+// }
+
+const getAllWorkOrder = async (
+    role,
+    userId,
+    page = 1,
+    limit = 10,
+    search = ""
+) => {
+    const skip = (page - 1) * limit;
+    let filter = {};
+    if (role !== "admin") {
+        filter.assignedTo = userId;
     }
-}
+    if (search && search.trim()) {
+        filter.title = {
+            $regex: search.trim(),
+            $options: "i"
+        };
+    }
+
+    const totalWorkOrders =
+        await WorkOrder.countDocuments(filter);
+
+    const workOrders = await WorkOrder.find(filter)
+        .populate("createdBy", "name email")
+        .populate("assignedTo", "name email")
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit);
+
+    return {
+        workOrders,
+        page,
+        totalPages: Math.ceil(totalWorkOrders / limit),
+        totalWorkOrders,
+    };
+};
 
 // Get work order by id
 const getWorkOrderById = async ({ workOrderId, userId, role }) => {

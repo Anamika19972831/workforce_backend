@@ -51,7 +51,7 @@ exports.updateStatus = async (req, res, next) => {
     const id = req.params.id
 
     try {
-        const employee = await emaployeeService.updateStatus(id, req.body.isActive)
+        const employee = await emaployeeService.updateStatus(id, req.body)
 
         return res.status(200).json({
             "status": true,

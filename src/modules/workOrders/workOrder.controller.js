@@ -21,24 +21,50 @@ exports.createWorkOrder = async (req, res, next) => {
     }
 }
 
-// Fetch all  work orders 
+// // Fetch all  work orders 
+// Fetch all work orders
+
 exports.fetchAll = async (req, res, next) => {
     try {
+        const page = Number(req.query.page) || 1;
+        const limit = Number(req.query.limit) || 10;
+        const search = req.query.search || "";
+
         const workOrders = await workOrderService.getAllWorkOrder(
             req.user.role,
-            req.user.userId
-        )
-        if (workOrders) {
-            return res.status(200).json({
-                "status": true,
-                "message": "Work order fetched successfully",
-                data: workOrders
-            })
-        }
+            req.user.userId,
+            page,
+            limit,
+            search
+        );
+
+        return res.status(200).json({
+            status: true,
+            message: "Work order fetched successfully",
+            data: workOrders
+        });
+
     } catch (error) {
-        next(error)
+        next(error);
     }
-}
+};
+// exports.fetchAll = async (req, res, next) => {
+//     try {
+//         const workOrders = await workOrderService.getAllWorkOrder(
+//             req.user.role,
+//             req.user.userId
+//         )
+//         if (workOrders) {
+//             return res.status(200).json({
+//                 "status": true,
+//                 "message": "Work order fetched successfully",
+//                 data: workOrders
+//             })
+//         }
+//     } catch (error) {
+//         next(error)
+//     }
+// }
 
 // Get work order by id  
 exports.getById = async (req, res, next) => {

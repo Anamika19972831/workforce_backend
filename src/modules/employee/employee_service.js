@@ -1,7 +1,6 @@
 const User = require("../user/user_model")
 const bcrypt = require('bcryptjs')
 
-
 // Create employee
 const createEmployee = async (data) => {
     const { name, email, password, phone, department, designation } = data;
@@ -74,15 +73,22 @@ const getAll = async (query, page = 1, limit = 10) => {
 // Update employee
 const updateEmployee = async (id, data) => {
     const { name, phone, department, designation } = data;
+    const isActive = data.isActive ?? data.isactve;
+
+    const updateData = {
+        name,
+        phone,
+        department,
+        designation,
+    };
+
+    if (typeof isActive !== 'undefined') {
+        updateData.isActive = isActive;
+    }
 
     const employee = await User.findByIdAndUpdate(
         id,
-        {
-            name,
-            phone,
-            department,
-            designation,
-        },
+        updateData,
         {
             new: true,
             runValidators: true,
@@ -97,7 +103,9 @@ const updateEmployee = async (id, data) => {
 }
 
 // Upadte status 
-const updateStatus = async (id, isActive) => {
+const updateStatus = async (id, data) => {
+    const isActive = data?.isActive ?? data?.isactve;
+
     const employee = await User.findByIdAndUpdate(
         id,
         { isActive },
